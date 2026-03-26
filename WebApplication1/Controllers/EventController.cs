@@ -6,6 +6,9 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using WebApplication1.Models;
 using WebApplication1.Models.DTOs.Events;
+using WebApplication1.Services.Interfaces;
+using WebApplication1.Models.DTOs.Attendance;
+using System;
 
 namespace WebApplication1.Controllers
 {
@@ -14,10 +17,9 @@ namespace WebApplication1.Controllers
     public class EventController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
-
         public EventController(ApplicationDbContext db)
         {
-            _db = db;
+             _db = db;
         }
 
         // Create Event (Organizer only)
@@ -56,6 +58,28 @@ namespace WebApplication1.Controllers
             return Ok(events);
         }
 
+        [HttpGet("{id}")]
+        [Authorize(Roles = "EventOrganizer")]
+        public async Task<IActionResult> GetEventById(int id)
+        {
+            var ev = await _db.Events
+                .Include(e => e.Organizer)
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (ev == null)
+                return NotFound();
+
+            return Ok(new
+            {
+                ev.Id,
+                ev.Title,
+                ev.Description,
+                ev.StartDate,
+                ev.Location,
+                ev.Capacity,
+                OrganizerName = ev.Organizer.FullName
+            });
+        }
         [HttpPut("{id}")]
         [Authorize(Roles = "EventOrganizer")]
         public async Task<IActionResult> UpdateEvent(int id, [FromBody] UpdateEventDto dto)
@@ -76,6 +100,7 @@ namespace WebApplication1.Controllers
             return Ok(ev);
         }
 
+
         [HttpDelete("{id}")]
         [Authorize(Roles = "EventOrganizer")]
         public async Task<IActionResult> DeleteEvent(int id)
@@ -90,6 +115,28 @@ namespace WebApplication1.Controllers
             await _db.SaveChangesAsync();
 
             return Ok("Event deleted.");
+        }
+
+        [HttpPut("edit/{id}")]
+        [Authorize(Roles = "EventOrganizer")]
+        public async Task<IActionResult> OrganizerEditEvent(int id, [FromBody] UpdateEventDto dto)
+        {
+            var organizerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var ev = await _db.Events
+                .FirstOrDefaultAsync(e => e.Id == id && e.OrganizerId == organizerId);
+
+            if (ev == null)
+                return Unauthorized("You can only edit your own events.");
+
+            ev.Title = dto.Title;
+            ev.Description = dto.Description;
+            ev.StartDate = dto.StartDate;
+            ev.Location = dto.Location;
+            ev.Capacity = dto.Capacity;
+
+            await _db.SaveChangesAsync();
+            return Ok(ev);
         }
 
         [HttpGet("all")]
@@ -133,14 +180,36 @@ namespace WebApplication1.Controllers
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> AdminDeleteEvent(int id)
         {
-            var ev = await _db.Events.FindAsync(id);
-            if (ev == null) return NotFound();
+            try
+            {
+                // Delete attendance records
+                var attendances = _db.EventAttendances.Where(a => a.EventId == id);
+                _db.EventAttendances.RemoveRange(attendances);
 
-            _db.Events.Remove(ev);
-            await _db.SaveChangesAsync();
+                // Delete registrations
+                var registrations = _db.EventRegistrations.Where(r => r.EventId == id);
+                _db.EventRegistrations.RemoveRange(registrations);
 
-            return Ok("Event deleted.");
+                // Delete QR codes
+                var qrs = _db.EventQRCodes.Where(q => q.EventId == id);
+                _db.EventQRCodes.RemoveRange(qrs);
+
+                // Delete the event
+                var ev = await _db.Events.FindAsync(id);
+                if (ev == null) return NotFound();
+
+                _db.Events.Remove(ev);
+
+                await _db.SaveChangesAsync();
+                return Ok("Event deleted successfully.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("DELETE ERROR: " + ex.Message);
+                return StatusCode(500, "Error deleting event: " + ex.Message);
+            }
         }
+
 
         [HttpGet("public")]
         [AllowAnonymous]
@@ -207,6 +276,151 @@ namespace WebApplication1.Controllers
 
             return Ok(events);
         }
+
+        [HttpGet("{eventId}/generate-qr")]
+        [Authorize(Roles = "EventOrganizer")]
+        public async Task<IActionResult> GenerateQr(int eventId, [FromServices] IQrService qrService)
+        {
+            string token = Guid.NewGuid().ToString();
+
+            var qr = new EventQRCode
+            {
+                EventId = eventId,
+                Token = token,
+                ExpirationTime = DateTime.UtcNow.AddHours(4)
+            };
+
+            _db.EventQRCodes.Add(qr);
+            await _db.SaveChangesAsync();
+
+            //encode token into qr
+            string qrContent = $"event:{eventId};token:{token}";
+            string qrBase64 = qrService.GenerateQrBase64(qrContent);
+
+            return Ok(new
+            {
+                eventId,
+                token,
+                qrBase64
+            });
+        }
+
+        [HttpPost("validate-attendance")]
+        [Authorize(Roles = "Attendee")]
+        public async Task<IActionResult> ValidateAttendance(
+            [FromBody] ScanAttendanceDto dto,
+            [FromServices] IGeoService geoService)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            // get qr
+            var qr = await _db.EventQRCodes
+                .Include(q => q.Event)
+                .FirstOrDefaultAsync(q => q.Token == dto.Token);
+
+            if (qr == null)
+                return BadRequest("Invalid QR token");
+            // check qr expiation
+            if (qr.ExpirationTime < DateTime.UtcNow)
+                return BadRequest("QR code expired");
+
+            // check registration
+            bool registered = await _db.EventRegistrations
+                .AnyAsync(r => r.EventId == qr.EventId && r.AttendeeId == userId);
+
+            if (!registered)
+                return BadRequest("User is not registered for this event");
+
+            // get event location
+
+            var parts = qr.Event.Location.Split(',');
+
+            if (parts.Length != 2 ||
+                !double.TryParse(parts[0], System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double eventLat) ||
+                !double.TryParse(parts[1], System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double eventLon))
+            {
+                return BadRequest($"Invalid event location format: '{qr.Event.Location}'");
+            }
+
+            // calculate distance
+            double distance = geoService.CalculateDistance(eventLat, eventLon, dto.Latitude, dto.Longitude);
+
+            // TEMPORARY: 500 meters for laptop testing
+            bool isValid = distance <= 500;
+
+            if (!isValid)
+                return BadRequest($"Too far. Distance = {distance:F2} meters");
+
+            var attendance = new EventAttendance
+            {
+                EventId = qr.EventId,
+                UserId = userId,
+                ScanTimestamp = DateTime.UtcNow,
+                Latitude = dto.Latitude,
+                Longitude = dto.Longitude,
+                IsValidLocation = isValid
+            };
+
+            _db.EventAttendances.Add(attendance);
+            await _db.SaveChangesAsync();
+
+            return Ok($"DEBUG: Attendance validated. Distance = {distance:F2} meters");
+        }
+
+        [HttpGet("{eventId}/attendance")]
+        [Authorize(Roles = "EventOrganizer")]
+        public async Task<IActionResult> GetEventAttendance(int eventId)
+        {
+            var organizerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var ev = await _db.Events
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.OrganizerId == organizerId);
+
+            if (ev == null)
+                return Unauthorized("You can only view attendance for your own events.");
+
+            var attendance = await _db.EventAttendances
+                .Where(a => a.EventId == eventId)
+                .Include(a => a.User)
+                .OrderByDescending(a => a.ScanTimestamp)
+                .Select(a => new {
+                    a.Id,
+                    a.ScanTimestamp,
+                    a.Latitude,
+                    a.Longitude,
+                    a.IsValidLocation,
+                    UserName = a.User.FullName,
+                    UserEmail = a.User.Email
+                })
+                .ToListAsync();
+
+            return Ok(attendance);
+        }
+        
+        [HttpGet("my-attendance")]
+        [Authorize(Roles = "Attendee")]
+        public async Task<IActionResult> GetMyAttendance()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var history = await _db.EventAttendances
+                .Where(a => a.UserId == userId)
+                .Include(a => a.Event)
+                .OrderByDescending(a => a.ScanTimestamp)
+                .Select(a => new {
+                    a.Id,
+                    a.ScanTimestamp,
+                    a.IsValidLocation,
+                    EventId = a.Event.Id,
+                    EventTitle = a.Event.Title,
+                    EventDate = a.Event.StartDate,
+                    EventDescription = a.Event.Description
+                })
+                .ToListAsync();
+
+            return Ok(history);
+        }
+
 
     }
 }

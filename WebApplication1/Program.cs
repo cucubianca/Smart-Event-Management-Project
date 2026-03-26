@@ -14,9 +14,9 @@ using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// DbContext with SQLite
+// DbContext with SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Identity authentication
 builder.Services.AddIdentity<SystemUser, IdentityRole>(options =>
@@ -32,6 +32,8 @@ builder.Services.AddIdentity<SystemUser, IdentityRole>(options =>
 
 builder.Services.AddScoped<JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IGeoService, GeoService>();
+builder.Services.AddScoped<IQrService, QrService>();
 
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
@@ -54,10 +56,6 @@ builder.Services.AddAuthentication(options =>
     ValidateIssuerSigningKey = true,
     ValidIssuer = jwtIssuer,
     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-
-    //issue with token receiving for event organizer
-    //RoleClaimType = ClaimTypes.Role,
-    //NameClaimType = ClaimTypes.NameIdentifier
 };
 
 });
