@@ -1,0 +1,25 @@
+Functionalities so far:
+
+-	login system using Identity that authenticates users using:
+    -	Email
+    -	Password
+-	user roles determined automatically from the email domain:
+    -	Emails ending with "@stud" → Attendee
+    -	Emails ending with "@org" → Event Organizer
+    -	Emails ending with "@admin" → Administrator
+-	SQL Server database
+    -	3 accounts in the dataset- one for each role - dataseeder
+-	dashboard for each role
+-	attendees can:
+    -	view all events
+    -	register to an event
+    -	view events they registered to
+    -	take attendance using qr token + location coordinates (QRCoder)
+-	organizers can:
+    -	create events
+    -	view, edit, delete their events
+    -	generate qr codes for attendance for their events
+    -	view attendance logs
+-	admin can:
+    -	manage accounts: view accounts/ create new accounts
+    -	manage events: view, edit, delete events
