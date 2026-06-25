@@ -1,0 +1,132 @@
+
+
+/* Sidebar title */
+.sidebar-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f3f4f6;
+  letter-spacing: -0.5px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+/* Hover effect identical to organizer-btn */
+.sidebar button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+}
+
+/* Logout button (red tint but same style) */
+.logout-btn {
+  margin-top: auto;
+  padding: 14px 20px;
+
+  background: rgba(255, 80, 80, 0.12);
+  border: 2px solid rgba(255, 80, 80, 0.35);
+  color: #ffb3b3;
+
+  border-radius: 10px;
+  cursor: pointer;
+
+  transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.logout-btn:hover {
+  background: rgba(255, 80, 80, 0.22);
+  border-color: rgba(255, 80, 80, 0.9);
+  transform: translateY(-2px);
+}
+
+/* Content area */
+.content {
+  flex: 1;
+  padding: 40px 50px;
+  overflow-y: auto;
+  color: #e5e7f5;
+}
+/* Layout */
+.layout-container {
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
+  width: 100%;
+  flex-wrap: nowrap;
+  background: linear-gradient(135deg, #0c0c1f 0%, #07072b 50%, #26263c 100%);
+  font-family: "Inter", sans-serif;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: 0px;
+  overflow-y: auto;
+  color: #e5e7f5;
+}
+
+/* Sidebar – single source of truth */
+.sidebar {
+  width: 240px;
+  min-width: 140px;
+  padding: 30px 20px;
+  display: flow;
+  flex-direction: column;
+
+  background: rgba(255, 255, 255, 0.04);
+  border-right: 2px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #e5e7f5;
+
+  transition: width 0.25s ease, padding 0.25s ease;
+}
+
+/* Shrinking breakpoints */
+@media (max-width: 900px) {
+  .sidebar {
+    width: 200px;
+    padding: 24px 16px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 170px;
+    padding: 20px 14px;
+    padding-bottom: 10px;
+  }
+}
+
+/* Sidebar buttons */
+.sidebar button {
+  padding: 10px 14px;              /* smaller, consistent padding */
+  font-size: 15px;
+  font-weight: 600;
+  font-family: "Aldin", "Inter", sans-serif;
+
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+
+  cursor: pointer;
+  text-align: left;
+
+  transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+  white-space: normal;             /* allow wrapping */
+  word-break: break-word;
+  max-width: 100%;
+  width: 100%;        /* fill the sidebar width */
+  box-sizing: border-box;
+}
+.sidebar button {
+  margin-bottom: 8px;
+}
+.sidebar button:last-child {
+  margin-bottom: 0;
+}

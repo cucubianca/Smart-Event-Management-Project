@@ -1,10 +1,132 @@
 
+/* ── Tablet (≤900px) ── */
+@media (max-width: 900px) {
+  .admin-page {
+    padding: 30px;
+  }
 
+  .content {
+    padding: 25px 30px;
+  }
+
+  .admin-input {
+    width: 100%;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .admin-table {
+    font-size: 14px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 12px;
+  }
+}
+
+/* ── Mobile (≤600px) ── */
+@media (max-width: 600px) {
+  .admin-page {
+    padding: 20px;
+  }
+
+  .content {
+    padding: 15px 20px;
+  }
+
+  .admin-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .admin-input {
+    width: 100%;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .admin-button-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .admin-table {
+    font-size: 13px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 8px 10px;
+  }
+}
+
+/* ── Layout: sidebar collapses on small screens ── */
+@media (max-width: 768px) {
+  .layout-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    border-right: none;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .sidebar-title {
+    width: 100%;
+    margin-bottom: 5px;
+    font-size: 18px;
+  }
+
+  .sidebar button {
+    flex: 1 1 auto;
+    min-width: 120px;
+    padding: 10px 14px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .logout-btn {
+    margin-top: 0;
+    flex: 1 1 auto;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+  }
+}
+
+/* ── Admin card responsive ── */
+@media (max-width: 600px) {
+  .admin-card {
+    padding: 16px;
+  }
+}
+
+/* ── Table horizontal scroll on small screens ── */
+@media (max-width: 768px) {
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+}
 .admin-page {
   min-height: 100vh;
   padding: 50px;
   font-family: "Inter", sans-serif;
-  background: linear-gradient(135deg, #030308 0%, #070714 50%, #040407 100%);
+  background: linear-gradient(135deg, #0c0c1f 0%, #07072b 50%, #26263c 100%);
   color: #e5e7f5;
 }
 
@@ -104,3 +226,4 @@
 .admin-table tr:hover td {
   background: rgba(255, 255, 255, 0.05);
 }
+

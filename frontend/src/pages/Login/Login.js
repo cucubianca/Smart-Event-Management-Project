@@ -16,8 +16,9 @@ export default function Login() {
     try {
       const response = await api.post(
       "/auth/login",
-      { email, password }
-    );
+      { email, password });
+      navigate("/organizer/dashboard");
+    
 
       const { token, role } = response.data;
 

@@ -5,6 +5,7 @@ import "../../styles/AdminTheme.css";
 
 export default function ManageEvents() {
   const [events, setEvents] = useState([]);
+  const [search, setSearch] = useState("");   // ⭐ ADDED
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -20,9 +21,29 @@ export default function ManageEvents() {
     fetchEvents();
   }, []);
 
+  // ⭐ FILTERING HERE
+  const filteredEvents = events.filter(ev => {
+    const text = search.toLowerCase();
+    return (
+      ev.title.toLowerCase().includes(text) ||
+      ev.organizerName.toLowerCase().includes(text) ||
+      ev.location.toLowerCase().includes(text)
+    );
+  });
+
   return (
     <div className="admin-page">
       <h1>Manage Events</h1>
+
+      {/* ⭐ SEARCH BAR */}
+      <input
+        type="text"
+        className="admin-input"
+        placeholder="Search events..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        style={{ marginBottom: "15px" }}
+      />
 
       <table className="admin-table">
         <thead>
@@ -37,7 +58,7 @@ export default function ManageEvents() {
         </thead>
 
         <tbody>
-          {events.map((ev) => (
+          {filteredEvents.map((ev) => (
             <tr key={ev.id}>
               <td>{ev.title}</td>
               <td>{ev.organizerName}</td>
@@ -48,7 +69,8 @@ export default function ManageEvents() {
                 <button className="admin-btn" onClick={() => navigate(`/admin/edit-event/${ev.id}`)}>
                   Edit
                 </button>
-                <button className="admin-btn"
+                <button
+                  className="admin-btn"
                   onClick={async () => {
                     await api.delete(`/event/admin-delete/${ev.id}`);
                     window.location.reload();

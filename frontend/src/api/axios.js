@@ -1,5 +1,8 @@
 import axios from "axios";
 
+//const api = axios.create({
+//  baseURL: "http://localhost:5266/api",
+//});
 const api = axios.create({
   baseURL: "http://localhost:5266/api",
 });

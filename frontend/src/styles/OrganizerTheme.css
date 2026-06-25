@@ -1,9 +1,104 @@
+.organizer-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.organizer-form-grid .full-width {
+  grid-column: 1 / -1;
+}
+
+.organizer-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #c7d2fe;
+  font-weight: 500;
+}
+
+.organizer-form-grid .organizer-input {
+  max-width: 100%;
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .organizer-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .content {
+    padding: 25px 30px;
+  }
+
+  .organizer-page {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 15px 20px;
+  }
+
+  .organizer-page {
+    padding: 20px;
+  }
+}
+@media (max-width: 600px) {
+  .organizer-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+@media (max-width: 600px) {
+  .organizer-input {
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
+.organizer-card .button-row,
+.organizer-card .button-container,
+.organizer-card .actions,
+.organizer-card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+.organizer-card {
+  width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  overflow: visible;
+}
+
+.organizer-button-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.organizer-full-width-table,
+.organizer-table {
+  width: 100%;
+  overflow-x: auto;
+}
 
 .organizer-page {
   min-height: 100vh;
   padding: 50px;
   font-family: "Inter", sans-serif;
-  background: linear-gradient(135deg, #030308 0%, #070714 50%, #040407 100%);
+  background: linear-gradient(135deg, #0c0c1f 0%, #07072b 50%, #26263c 100%);
   color: #e5e7f5;
 }
 
@@ -118,6 +213,8 @@
   font-size: 16px;
   color: #e5e7f5;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  text-align: center;
+  vertical-align: middle;
 }
 
 .organizer-full-width-table tr:hover td {
@@ -129,7 +226,9 @@
 }
 
 .organizer-input {
-  width: 300px;
+  width: 100%;
+  max-width: 300px;
+  box-sizing: border-box;
   padding: 12px 16px;
   font-size: 18px;
   border-radius: 10px;
@@ -147,4 +246,84 @@
 .organizer-input:focus {
   outline: none;
   border-color: rgba(255, 255, 255, 0.6);
+}
+.organizer-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* centers inputs + buttons */
+  gap: 20px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;        /* centers the form itself */
+}
+
+.organizer-form label {
+  width: 100%;
+  text-align: left;      /* or center if you prefer */
+}
+
+.organizer-form .organizer-input,
+.organizer-form button {
+  width: 100%;
+  max-width: 500px;
+}
+.export-menu {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+/* Dropdown list background */
+.organizer-input option {
+  background-color: #1b1b1b;
+  color: white;
+  padding: 10px;
+}
+
+/* Remove default blue highlight on Windows */
+.organizer-input option:checked,
+.organizer-input option:hover {
+  background-color: #333 !important;
+  color: white;
+}
+
+/* For browsers that support it */
+.organizer-input::-ms-expand {
+  display: none;
+}
+
+.organizer-btn-icon {
+  padding: 8px 12px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  background: #1b1b2f;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.dropdown-item {
+  background: transparent;
+  border: none;
+  color: white;
+  text-align: left;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background-color 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
 }
