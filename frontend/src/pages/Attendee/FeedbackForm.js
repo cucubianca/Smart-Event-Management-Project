@@ -19,13 +19,13 @@ export default function FeedbackForm() {
     setAnswers({ ...answers, [questionId]: value });
   };
 
-const submit = async () => {
-  const payload = {
-    answers: Object.entries(answers).map(([questionId, answer]) => ({
-      questionId: Number(questionId),
-      answer
-    }))
-  };
+  const submit = async () => {
+    const payload = {
+      answers: Object.entries(answers).map(([questionId, answer]) => ({
+        questionId: Number(questionId),
+        answer
+      }))
+    };
 
   try {
     await api.post(`/feedback/${id}/feedback/submit`, payload);
@@ -45,7 +45,6 @@ const submit = async () => {
   }
 };
 
-
   if (!form) return <p>Loading...</p>;
 
   return (
@@ -57,6 +56,13 @@ const submit = async () => {
           <p><strong>{q.text}</strong></p>
 
           {q.type === "text" && (
+            <textarea
+              className="organizer-input"
+              onChange={(e) => setAnswer(q.id, e.target.value)}
+            />
+          )}
+
+          {q.type === "sentiment" && (
             <textarea
               className="organizer-input"
               onChange={(e) => setAnswer(q.id, e.target.value)}

@@ -12,11 +12,14 @@ namespace WebApplication1.Controllers
     public class FeedbackController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
-        public FeedbackController(ApplicationDbContext db)
+        private readonly SentimentAnalyzer _sentiment;
+
+        public FeedbackController(ApplicationDbContext db, SentimentAnalyzer sentiment)
         {
-             _db = db;
+            _db = db;
+            _sentiment = sentiment;
         }
-        
+
         [HttpDelete("{eventId}/feedback")]
         [Authorize(Roles = "EventOrganizer")]
         public async Task<IActionResult> DeleteFeedbackForm(int eventId)
@@ -34,16 +37,13 @@ namespace WebApplication1.Controllers
             if (form == null)
                 return NotFound("No feedback form exists for this event.");
 
-            // Delete answers first
             var answers = await _db.FeedbackAnswers
                 .Where(a => a.EventId == eventId)
                 .ToListAsync();
             _db.FeedbackAnswers.RemoveRange(answers);
 
-            // Delete questions
             _db.FeedbackQuestions.RemoveRange(form.Questions);
 
-            // Delete form
             _db.FeedbackForms.Remove(form);
 
             await _db.SaveChangesAsync();
@@ -58,11 +58,9 @@ namespace WebApplication1.Controllers
             var ev = await _db.Events.FindAsync(eventId);
             if (ev == null) return NotFound("Event not found");
 
-            //  ensure event is in the past
             if (ev.StartDate > DateTime.UtcNow)
                 return BadRequest("Feedback can only be created after the event.");
 
-            // If form already exists, you might want to replace or reject
             var existingForm = await _db.FeedbackForms
                 .Include(f => f.Questions)
                 .FirstOrDefaultAsync(f => f.EventId == eventId);
@@ -84,7 +82,6 @@ namespace WebApplication1.Controllers
                         ? JsonSerializer.Serialize(q.Options)
                         : null
                 }).ToList()
-
             };
 
             _db.FeedbackForms.Add(form);
@@ -92,6 +89,7 @@ namespace WebApplication1.Controllers
 
             return Ok(new { formId = form.Id });
         }
+
         [HttpGet("{eventId}/feedback")]
         [Authorize] 
         public async Task<IActionResult> GetFeedbackForm(int eventId)
@@ -130,7 +128,6 @@ namespace WebApplication1.Controllers
             User.FindFirst("nameid")?.Value ??
             User.FindFirst("unique_name")?.Value;
 
-        // Check if this user already submitted feedback for this event
         bool alreadySubmitted = await _db.FeedbackAnswers
             .AnyAsync(a => a.EventId == eventId && a.UserId == userId);
 
@@ -140,19 +137,13 @@ namespace WebApplication1.Controllers
         }
 
             if (userId == null) return Unauthorized();
-            Console.WriteLine("Incoming answers:");
-            foreach (var a in dto.Answers)
-                Console.WriteLine($"QID: {a.QuestionId}, Answer: {a.Answer}");
 
             var form = await _db.FeedbackForms
                 .Include(f => f.Questions)
                 .FirstOrDefaultAsync(f => f.EventId == eventId);
 
-        Console.WriteLine("Form questions:");
-            foreach (var q in form.Questions)
-                Console.WriteLine($"QID: {q.Id}, Text: {q.Text}");
             if (form == null) return NotFound("No feedback form for this event.");
-
+            
             // prevent multiple submissions per user
             var existing = await _db.FeedbackAnswers
                 .Include(a => a.Question)
@@ -187,18 +178,16 @@ namespace WebApplication1.Controllers
             if (ev == null)
                 return NotFound("Event not found.");
 
-            // 1. Event is in the future → no feedback allowed
             if (ev.StartDate > DateTime.UtcNow)
                 return BadRequest("Feedback is not available because the event has not happened yet.");
 
-            // 2. Check if a feedback form exists
+            // check if a feedback form exists
             var form = await _db.FeedbackForms
                 .FirstOrDefaultAsync(f => f.EventId == eventId);
 
             if (form == null)
                 return BadRequest("No feedback form was created for this event.");
 
-            // 3. Load questions
             var questions = await _db.FeedbackQuestions
                 .Where(q => q.FormId == form.Id)
                 .ToListAsync();
@@ -206,7 +195,6 @@ namespace WebApplication1.Controllers
             if (questions.Count == 0)
                 return BadRequest("The feedback form has no questions.");
 
-            // 4. Load answers
             var answers = await _db.FeedbackAnswers
                 .Include(a => a.Question)
                 .Where(a => a.Question.FormId == form.Id)
@@ -217,7 +205,6 @@ namespace WebApplication1.Controllers
                     return BadRequest("No attendees have submitted feedback yet.");
             }
 
-            // 5. Build results
             var result = new FeedbackResultsDto
             {
                 Questions = questions.Select(q =>
@@ -271,12 +258,38 @@ namespace WebApplication1.Controllers
 
                         questionResult.RatingCounts = ratingCounts;
                     }
+                    else if (q.Type == "sentiment")
+                    {
+                        var rawAnswers = qAnswers.Select(a => a.Answer).Where(a => !string.IsNullOrWhiteSpace(a)).ToList();
 
+                        int positiveCount = 0;
+                        int negativeCount = 0;
+                        var analyzed = new List<object>();
 
+                        foreach (var answer in rawAnswers)
+                        {
+                            var sentimentResult = _sentiment.Analyze(answer);
+                            if (sentimentResult.IsPositive) positiveCount++;
+                            else negativeCount++;
+
+                            analyzed.Add(new
+                            {
+                                text = answer,
+                                isPositive = sentimentResult.IsPositive,
+                                confidence = Math.Round(sentimentResult.Probability * 100, 1)
+                            });
+                        }
+
+                        int total = rawAnswers.Count;
+                        questionResult.SentimentAnswers  = analyzed;
+                        questionResult.PositiveCount     = positiveCount;
+                        questionResult.NegativeCount     = negativeCount;
+                        questionResult.PositivePercent   = total > 0 ? Math.Round((double)positiveCount / total * 100, 1) : 0;
+                        questionResult.NegativePercent   = total > 0 ? Math.Round((double)negativeCount / total * 100, 1) : 0;
+                    }
                     return questionResult;
                 }).ToList()
             };
-
             return Ok(result);
         }
     }

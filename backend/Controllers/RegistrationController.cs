@@ -148,10 +148,8 @@ namespace WebApplication1.Controllers
                     r.Event.ItineraryPdfPath,
                     r.Event.RegistrationDeadline,
                     r.CreatedAt
-
-                })
-                .ToListAsync();
-
+                }).ToListAsync();
+                
             return Ok(events);
         }
     }

@@ -4,11 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebApplication1.Models;
 using WebApplication1.Models.DTOs.Events;
-using WebApplication1.Services.Interfaces;
-using WebApplication1.Models.DTOs.Attendance;
-using WebApplication1.Models.DTOs.FeedbackForm;
-using WebApplication1.Utils;
-using System.Text.Json;
 
 namespace WebApplication1.Controllers
 {
@@ -32,14 +27,13 @@ namespace WebApplication1.Controllers
             {
                 Title = dto.Title,
                 Description = dto.Description,
-                StartDate = dto.StartDate,
                 Location = dto.Location,
                 Capacity = dto.Capacity,
                 OrganizerId = organizerId,
                 LocationRadiusMeters = dto.LocationRadiusMeters,
                 DefaultQrDurationMinutes = dto.DefaultQrDurationMinutes,
-                RegistrationDeadline = dto.RegistrationDeadline
-
+                StartDate = dto.StartDate.ToUniversalTime(),
+                RegistrationDeadline = dto.RegistrationDeadline?.ToUniversalTime()
             };
 
             _db.Events.Add(ev);
@@ -51,7 +45,6 @@ namespace WebApplication1.Controllers
         [HttpPost("{eventId}/duplicate")]
         public async Task<IActionResult> DuplicateEvent(int eventId)
         {
-
             var original = await _db.Events
                 .Include(e => e.Questions)
                 .FirstOrDefaultAsync(e => e.Id == eventId);
@@ -66,11 +59,9 @@ namespace WebApplication1.Controllers
                 Location = original.Location,
                 LocationRadiusMeters=original.LocationRadiusMeters,
                 Capacity = original.Capacity,
-
-                StartDate = original.StartDate.AddDays(7),
-                
+                StartDate = original.StartDate.AddDays(7).ToUniversalTime(),       
                 OrganizerId = original.OrganizerId,
-                RegistrationDeadline = original.RegistrationDeadline
+                RegistrationDeadline = original.RegistrationDeadline?.ToUniversalTime()
             };
 
             _db.Events.Add(duplicate);
@@ -114,6 +105,7 @@ namespace WebApplication1.Controllers
 
             return Ok(new { message = "Itinerary uploaded.", path = ev.ItineraryPdfPath });
         }
+
         [HttpGet("{eventId}/itinerary")]
         public async Task<IActionResult> GetItinerary(int eventId)
         {
@@ -129,7 +121,6 @@ namespace WebApplication1.Controllers
 
             return PhysicalFile(filePath, "application/pdf");
         }
-
 
         [HttpGet("my-events")]
         [Authorize(Roles = "EventOrganizer")]
@@ -149,10 +140,9 @@ namespace WebApplication1.Controllers
                 e.Location,
                 e.Capacity,
                 e.ItineraryPdfPath,
-                e.RegistrationDeadline   // ⭐ REQUIRED
+                e.RegistrationDeadline   
             }));
         }
-
        
         [HttpGet("{id}")]
         [Authorize]
@@ -176,7 +166,6 @@ namespace WebApplication1.Controllers
                 ev.Capacity,
                 OrganizerName = ev.Organizer.FullName,
                 ev.RegistrationDeadline
-
             });
         }
            
@@ -192,12 +181,12 @@ namespace WebApplication1.Controllers
 
             ev.Title = dto.Title;
             ev.Description = dto.Description;
-            ev.StartDate = dto.StartDate;
+            ev.StartDate = dto.StartDate.ToUniversalTime();
             ev.Location = dto.Location;
             ev.Capacity = dto.Capacity;
             ev.LocationRadiusMeters = dto.LocationRadiusMeters;
             ev.DefaultQrDurationMinutes = dto.DefaultQrDurationMinutes;
-            ev.RegistrationDeadline = dto.RegistrationDeadline;
+            ev.RegistrationDeadline = dto.RegistrationDeadline?.ToUniversalTime();
 
             await _db.SaveChangesAsync();
             return Ok(ev);
@@ -282,12 +271,12 @@ namespace WebApplication1.Controllers
 
             ev.Title = dto.Title;
             ev.Description = dto.Description;
-            ev.StartDate = dto.StartDate;
+            ev.StartDate = dto.StartDate.ToUniversalTime();
             ev.Location = dto.Location;
             ev.Capacity = dto.Capacity;
             ev.LocationRadiusMeters = dto.LocationRadiusMeters;
             ev.DefaultQrDurationMinutes = dto.DefaultQrDurationMinutes;
-            ev.RegistrationDeadline = dto.RegistrationDeadline;
+            ev.RegistrationDeadline = dto.RegistrationDeadline?.ToUniversalTime();
 
             await _db.SaveChangesAsync();
             return Ok(ev);
@@ -324,12 +313,12 @@ namespace WebApplication1.Controllers
 
             ev.Title = dto.Title;
             ev.Description = dto.Description;
-            ev.StartDate = dto.StartDate;
+            ev.StartDate = dto.StartDate.ToUniversalTime();
             ev.Location = dto.Location;
             ev.Capacity = dto.Capacity;
             ev.LocationRadiusMeters = dto.LocationRadiusMeters;
             ev.DefaultQrDurationMinutes = dto.DefaultQrDurationMinutes;
-            ev.RegistrationDeadline = dto.RegistrationDeadline;
+            ev.RegistrationDeadline = dto.RegistrationDeadline?.ToUniversalTime();
 
             await _db.SaveChangesAsync();
             return Ok(ev);
@@ -357,7 +346,7 @@ namespace WebApplication1.Controllers
                 var questions = _db.EventQuestions.Where(q => q.EventId == id);
                 _db.EventQuestions.RemoveRange(questions);
 
-                // 5. Delete feedback (correct structure)
+                // 5. Delete feedback 
                 var forms = _db.FeedbackForms.Where(f => f.EventId == id);
 
                 foreach (var form in forms)
@@ -382,7 +371,6 @@ namespace WebApplication1.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine("DELETE ERROR: " + ex.Message);
                 return StatusCode(500, "Error deleting event: " + ex.Message);
             }
         }

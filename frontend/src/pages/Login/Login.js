@@ -17,22 +17,14 @@ export default function Login() {
       const response = await api.post(
       "/auth/login",
       { email, password });
-      navigate("/organizer/dashboard");
-    
-
-      const { token, role } = response.data;
-
-      //console.log("Login response:", response.data);
+      
+      const { token, role, dashboard } = response.data;
 
       // save token + role
       localStorage.setItem("token", token);
       localStorage.setItem("role", role);
 
-      // redirect to specific dashboard based on role
-      if (role === "Attendee") navigate("/attendee/dashboard");
-      else if (role === "EventOrganizer") navigate("/organizer/dashboard");
-      else if (role === "Administrator") navigate("/admin/dashboard");
-      else navigate("/");
+      navigate(dashboard || "/");
     } catch (err) {
       setError("Invalid email or password");
     }

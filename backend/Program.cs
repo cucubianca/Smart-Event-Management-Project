@@ -15,11 +15,9 @@ using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// DbContext with SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Identity authentication
 builder.Services.AddIdentity<SystemUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;
@@ -39,7 +37,8 @@ builder.Services.AddScoped<IQrService, QrService>();
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 // JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "SUPER_SECRET_PRETTY_BEAUTIFUL_LONG_KEY";
+var jwtKey = builder.Configuration["Jwt:Key"] 
+    ?? throw new InvalidOperationException("Jwt:Key not set.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "smarteventmanag";
 
 builder.Services.AddAuthentication(options =>
@@ -49,50 +48,34 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters = new TokenValidationParameters
-{
-    ValidateIssuer = true,
-    ValidateAudience = false,
-    ValidateLifetime = true,
-    ValidateIssuerSigningKey = true,
-    ValidIssuer = jwtIssuer,
-    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-
-RoleClaimType = ClaimTypes.Role
-
-};
-    options.Events = new JwtBearerEvents
+        options.TokenValidationParameters = new TokenValidationParameters
     {
-        OnMessageReceived = context =>
-        {
-            var accessToken = context.Request.Query["access_token"];
-
-            // If the request has ?access_token=XYZ, use it
-            if (!string.IsNullOrEmpty(accessToken))
-            {
-                context.Token = accessToken;
-            }
-
-            return Task.CompletedTask;
-        }
+        ValidateIssuer = true,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtIssuer,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        RoleClaimType = ClaimTypes.Role
     };
-});
-
-// controllers
-builder.Services.AddControllers();
-
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontend",
-        policy =>
+        options.Events = new JwtBearerEvents
         {
-            policy.WithOrigins("http://localhost:3000")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod()
-                  .AllowCredentials();
-        });
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+
+                if (!string.IsNullOrEmpty(accessToken))
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
+        };
 });
+
+
+builder.Services.AddControllers();
 
 builder.Services.AddCors(options =>
 {
@@ -105,11 +88,57 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<AttendanceTrainingDataBuilder>();
 builder.Services.AddScoped<AttendanceModelTrainer>();
 builder.Services.AddSingleton<AttendancePredictor>();
+builder.Services.AddSingleton<SentimentAnalyzer>();
+builder.Services.AddScoped<AttendanceFeatureBuilder>();
 
 QuestPDF.Settings.License = LicenseType.Community;
 
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "SmartEventManager API",
+        Version = "v1"
+    });
+
+    // Add JWT Bearer auth to Swagger
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] {}
+        }
+    });
+});
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "SmartEventManager");
+    });
+}
+
 app.UseStaticFiles();
 app.UseCors("AllowAll");
 app.UseAuthentication();
@@ -121,7 +150,6 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var db = services.GetRequiredService<ApplicationDbContext>();
 
-    // Check if there is already data
     bool hasUsers = db.Users.Any();
     bool hasEvents = db.Events.Any();
 
@@ -130,6 +158,5 @@ using (var scope = app.Services.CreateScope())
         await DataSeeder.SeedAsync(services);
     }
 }
-
 
 app.Run();

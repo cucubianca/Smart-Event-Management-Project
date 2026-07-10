@@ -12,7 +12,6 @@ public class FeedbackAnswer
 
     public string Answer { get; set; } = string.Empty; // text, selected option, or "1–5"
 
-    // ADD THIS
     public int? EventId { get; set; }
     public Event Event { get; set; }
 }

@@ -48,7 +48,7 @@ export default function EventQuestions() {
                 <td>{q.userName}</td>
                 <td>{q.userEmail}</td>
                 <td>{q.questionText}</td>
-                <td>{new Date(q.createdAt + "Z").toLocaleString()}</td>
+                <td>{new Date(q.createdAt ).toLocaleString()}</td>
               </tr>
             ))}
           </tbody>

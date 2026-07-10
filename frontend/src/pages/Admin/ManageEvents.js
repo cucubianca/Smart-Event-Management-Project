@@ -5,7 +5,7 @@ import "../../styles/AdminTheme.css";
 
 export default function ManageEvents() {
   const [events, setEvents] = useState([]);
-  const [search, setSearch] = useState("");   // ⭐ ADDED
+  const [search, setSearch] = useState("");   
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,7 +21,6 @@ export default function ManageEvents() {
     fetchEvents();
   }, []);
 
-  // ⭐ FILTERING HERE
   const filteredEvents = events.filter(ev => {
     const text = search.toLowerCase();
     return (
@@ -35,7 +34,6 @@ export default function ManageEvents() {
     <div className="admin-page">
       <h1>Manage Events</h1>
 
-      {/* ⭐ SEARCH BAR */}
       <input
         type="text"
         className="admin-input"

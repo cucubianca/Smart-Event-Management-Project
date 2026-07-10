@@ -15,10 +15,9 @@ namespace WebApplication1.Services.Implementations
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly JwtTokenGenerator _jwtTokenGenerator;
 
-        public AuthService(
-            UserManager<SystemUser> userManager,
-            RoleManager<IdentityRole> roleManager,
-            JwtTokenGenerator jwtTokenGenerator)
+        public AuthService( UserManager<SystemUser> userManager,
+                            RoleManager<IdentityRole> roleManager,
+                            JwtTokenGenerator jwtTokenGenerator)
         {
             _userManager = userManager;
             _roleManager = roleManager;
@@ -41,10 +40,10 @@ namespace WebApplication1.Services.Implementations
         {
             return role switch
             {
-                "Attendee" => "/dashboards/attendee",
-                "EventOrganizer" => "/dashboards/organizer",
-                "Administrator" => "/dashboards/admin",
-                _ => "/dashboards/attendee"
+                "Attendee" => "/attendee/dashboard",
+                "EventOrganizer" => "/organizer/dashboard",
+                "Administrator" => "/admin/dashboard",
+                _ => "/attendee/dashboard"
             };
         }
 

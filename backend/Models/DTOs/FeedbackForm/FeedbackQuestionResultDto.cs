@@ -10,4 +10,10 @@ public class FeedbackQuestionResultDto
     public double? AverageRating { get; set; }                  // for "rating"
 
     public Dictionary<string, int>? RatingCounts { get; set; }  // for "rating"
+
+    public List<object>? SentimentAnswers { get; set; } // for "sentiment"
+    public int? PositiveCount    { get; set; }
+    public int? NegativeCount    { get; set; }
+    public double? PositivePercent { get; set; }
+    public double? NegativePercent { get; set; }
 }

@@ -10,10 +10,13 @@ namespace WebApplication1.Controllers
     public class PredictionController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
-        public PredictionController(ApplicationDbContext db)
+        private readonly AttendanceFeatureBuilder _features;
+        public PredictionController(ApplicationDbContext db, AttendanceFeatureBuilder features)
         {
-             _db = db;
+            _db      = db;
+            _features = features;
         }
+
         [HttpPost("train-attendance-model")]
         [Authorize(Roles = "EventOrganizer")]
         public async Task<IActionResult> TrainModel(
@@ -42,49 +45,24 @@ namespace WebApplication1.Controllers
                 .Include(r => r.Attendee)
                 .ToListAsync();
 
+            var attendeeIds = registrations.Select(r => r.AttendeeId).ToList();
+
+            var statsByUser = await _features.BuildStatsForUsersAsync(attendeeIds, organizerId,eventId);
+
             var results = new List<object>();
             float totalExpected = 0;
 
             foreach (var reg in registrations)
             {
-                var userId = reg.AttendeeId;
-
-                // Build features (same as training)
-                int totalRegistered = await _db.EventRegistrations
-                    .CountAsync(r => r.AttendeeId == userId);
-
-                int totalAttended = await _db.EventAttendances
-                    .CountAsync(a => a.UserId == userId);
-
-                float globalRate = totalRegistered == 0 ? 0 : (float)totalAttended / totalRegistered;
-
-                int orgRegistered = await _db.EventRegistrations
-                    .CountAsync(r => r.AttendeeId == userId && r.Event.OrganizerId == organizerId);
-
-                int orgAttended = await _db.EventAttendances
-                    .CountAsync(a => a.UserId == userId && a.Event.OrganizerId == organizerId);
-
-                float orgRate = orgRegistered == 0 ? 0 : (float)orgAttended / orgRegistered;
-
-                var input = new AttendancePredictionInput
-                {
-                    GlobalAttendanceRate = globalRate,
-                    OrganizerAttendanceRate = orgRate,
-                    PastEventsAttended = totalAttended,
-                    PastEventsRegistered = totalRegistered,
-
-                    EventCapacity = ev.Capacity,
-                    EventDayOfWeek = (float)ev.StartDate.DayOfWeek,
-                    EventHour = ev.StartDate.Hour
-                };
-
+                var stats = statsByUser[reg.AttendeeId];          
+                var input = _features.BuildFeatures(stats, ev);   
                 var prediction = predictor.Predict(input);
 
                 totalExpected += prediction.Probability;
 
                 results.Add(new
                 {
-                    userId,
+                    userId = reg.AttendeeId,
                     reg.Attendee.FullName,
                     reg.Attendee.Email,
                     probability = Math.Round(prediction.Probability * 100, 1)
@@ -98,6 +76,6 @@ namespace WebApplication1.Controllers
                 capacity = ev.Capacity,
                 users = results
             });
-        }   
+        }
     }
 }

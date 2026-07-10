@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import api from "../../api/axios";
 import { useNavigate } from "react-router-dom";
 import "../../styles/OrganizerTheme.css";
-import { useEffect } from "react";
+
 
 // Convert address → coordinates using Nominatim
 async function geocodeAddress(address) {
@@ -39,6 +39,7 @@ export default function CreateEvent() {
     try {
       await api.post("/event", {
         ...form,
+        startDate: new Date(form.startDate).toISOString(),
         capacity: Number(form.capacity),
         locationRadiusMeters: Number(form.locationRadiusMeters),
         registrationDeadline: form.registrationDeadline
@@ -51,18 +52,6 @@ export default function CreateEvent() {
       alert("Error creating event");
     }
   };
-
-  useEffect(() => {
-  if (!form.location) return;
-
-  const [lat, lon] = form.location.split(",").map(Number);
-
-  if (window.initMap) {
-    window.initMap([
-      { lat, lng: lon, color: "green", name: "Event Location", city: "", status: "", alerts: 0, tasks: 0, equipment: "" }
-    ]);
-  }
-}, [form.location]);
 
  return (
   <div className="organizer-page">
@@ -132,13 +121,7 @@ export default function CreateEvent() {
             }
             const loc = `${result.lat},${result.lon}`;
             setForm((prev) => ({ ...prev, location: loc }));
-            if (window.initMap) {
-              window.initMap([{
-                lat: result.lat, lng: result.lon,
-                color: "green", name: "Event Location",
-                city: "", status: "", alerts: 0, tasks: 0, equipment: ""
-              }]);
-            }
+            
           }}
         />
       </label>

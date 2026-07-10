@@ -8,7 +8,7 @@ export default function Home() {
       <div className="home-left">
         <h1 className="app-title">Smart Event Management Platform</h1>
         <p className="app-description">
-          A web‑based platform designed to simplify attendance management for universities and event organizers.
+          A platform designed to simplify attendance management for universities and event organizers.
         </p>
       </div>
 

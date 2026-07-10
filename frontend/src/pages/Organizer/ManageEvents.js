@@ -4,13 +4,18 @@ import { useNavigate } from "react-router-dom";
 import "../../styles/OrganizerTheme.css";
 import { toast } from "react-toastify";
 
+const parseDate = (d) => {
+  if (!d) return null;
+  return new Date(d.endsWith("Z") ? d : d + "Z");
+};
+
 export default function ManageEvents() {
   const [events, setEvents] = useState([]);
   const [search, setSearch] = useState("");   
   const navigate = useNavigate();
   const [sortOption, setSortOption] = useState("upcoming");
   
-   // Track which event's menus are open
+  // Track which event's menus are open
   const [openMenu, setOpenMenu] = useState(null);       // three-dot menu (edit/delete/duplicate)
   const [openViewMenu, setOpenViewMenu] = useState(null); // "View" dropdown
   const [openFeedbackMenu, setOpenFeedbackMenu] = useState(null); // "Feedback Form" dropdown
@@ -85,24 +90,24 @@ export default function ManageEvents() {
 
     switch (option) {
       case "chronological":
-        return [...events].sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        return [...events].sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
       case "upcoming": {
-        const upcoming = events.filter(e => new Date(e.startDate) >= now);
-        const past = events.filter(e => new Date(e.startDate) < now);
+        const upcoming = events.filter(e => parseDate(e.startDate) >= now);
+        const past = events.filter(e => parseDate(e.startDate) < now);
 
-        upcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
-        past.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        upcoming.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
+        past.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
         return [...upcoming, ...past];
       }
 
       case "pastFirst": {
-        const upcoming = events.filter(e => new Date(e.startDate) >= now);
-        const past = events.filter(e => new Date(e.startDate) < now);
+        const upcoming = events.filter(e => parseDate(e.startDate) >= now);
+        const past = events.filter(e => parseDate(e.startDate) < now);
 
-        past.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
-        upcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        past.sort((a, b) => parseDate(b.startDate) - parseDate(a.startDate));
+        upcoming.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
         return [...past, ...upcoming];
       }
@@ -170,20 +175,21 @@ export default function ManageEvents() {
         <option value="capacityAsc">Capacity (Small → Large)</option>
         <option value="capacityDesc">Capacity (Large → Small)</option>
       </select>
+
       <input
         type="text"
         className="organizer-input"
         placeholder="Search events..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        style={{ marginBottom: "15px" }}
+        style={{ marginBottom: "15px"}} 
       />
       <ul className="event-list">
         {sortedEvents.map((ev) => (
-          <li key={ev.id} className="organizer-card" style={{
-    position: "relative",
-    zIndex: (openMenu === ev.id || openViewMenu === ev.id || openFeedbackMenu === ev.id) ? 100 : 1
-  }}>
+            <li key={ev.id} className="organizer-card" style={{
+              position: "relative",
+              zIndex: (openMenu === ev.id || openViewMenu === ev.id || openFeedbackMenu === ev.id) ? 100 : 1
+            }}>
                       
             <div style={{ position: "absolute", top: "10px", right: "10px" }}>
               <button
@@ -223,12 +229,14 @@ export default function ManageEvents() {
             </div>
             <h3>{ev.title}</h3>
             <p>{ev.description}</p>
-            <p><strong>Date:</strong> {new Date(ev.startDate + "Z").toLocaleString()}</p>
+            <p><strong>Date:</strong> {" "} {parseDate(ev.startDate).toLocaleString("en-GB", {
+                  timeZone: "Europe/Bucharest",
+                  hour12: false
+                })}</p>
 
             {ev.registrationDeadline && (
               <p>
-                <strong>Registration closes:</strong>{" "}
-                {new Date(ev.registrationDeadline + "Z").toLocaleString("en-GB", {
+                <strong>Registration closes:</strong>{" "} {parseDate(ev.registrationDeadline).toLocaleString("en-GB", {
                   timeZone: "Europe/Bucharest",
                   hour12: false
                 })}
@@ -277,7 +285,7 @@ export default function ManageEvents() {
                       View Registrations
                     </button>
 
-                    {new Date(ev.startDate) > new Date() && (
+                    {parseDate(ev.startDate) > new Date() && (
                       <button
                         className="dropdown-item"
                         onClick={() => navigate(`/organizer/event/${ev.id}/prediction`)}

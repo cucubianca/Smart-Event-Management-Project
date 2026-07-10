@@ -7,7 +7,7 @@ export default function AttendeeLayout() {
   return (
     <div className="layout-container">
       <aside className="sidebar">
-        <h2 className="sidebar-title">Attendee Panel</h2>
+        <h2 className="sidebar-title">Attendee Dashboard</h2>
 
         <button
           className="attendee-btn"

@@ -40,11 +40,9 @@ export default function FeedbackBuilder() {
   useEffect(() => {
     async function check() {
       try{
-         // Get event details first
       const eventRes = await api.get(`/event/${id}`);
       const event = eventRes.data;
 
-      // Check if event is in the future
       if (new Date(event.startDate) > new Date()) {
         alert("You cannot create a feedback form for an event that has not happened yet.");
         navigate("/organizer/manage-events");
@@ -52,9 +50,7 @@ export default function FeedbackBuilder() {
       }
       
       try {
-      // If this succeeds → a form already exists
       await api.get(`/feedback/${id}/feedback`);
-
       alert("A feedback form already exists for this event.");
       navigate("/organizer/manage-events");
       return;
@@ -63,36 +59,29 @@ export default function FeedbackBuilder() {
         const msg = err.response?.data;
 
         if (status === 400) {
-          // Event in the future or other backend rule
-          alert(msg || "Feedback cannot be created for this event.");
+          alert(msg || "Feedback cannot be created for a future event.");
           navigate("/organizer/manage-events");
           return;
         }
 
         if (status === 404) {
-          // No form exists means OK to continue
           return;
         }
-
        } }catch (err) {
       alert("Unable to load event details.");
       navigate("/organizer/manage-events");
-    }
       }
-
+    }
     check();
   }, [id, navigate]);
+  
 const saveForm = async () => {
-  // Clean the questions before sending
   const cleaned = questions.map(q => ({
-    text: q.text?.trim() || "",
-    type: q.type || "text",
-    options: q.type === "multiple"
-      ? q.options.filter(o => o.trim() !== "")
-      : null
+      text: q.type === "sentiment" ? "Describe your overall experience at this event." : q.text?.trim() || "",
+      type: q.type || "text",
+      options: q.type === "multiple" ? q.options.filter(o => o.trim() !== "") : null
   }));
 
-  // Validation
   for (const q of cleaned) {
     if (!q.text) {
       alert("Every question must have text.");
@@ -120,11 +109,7 @@ const saveForm = async () => {
     console.error("Backend error:", err.response?.data || err);
     alert("Failed to create feedback form.");
   }
-  console.log(JSON.stringify(cleaned, null, 2));
-
 };
-
-
   
   return (
     <div className="organizer-page">
@@ -132,23 +117,56 @@ const saveForm = async () => {
 
       {questions.map((q, index) => (
         <div key={index} className="organizer-card">
-          <input
-            className="organizer-input"
-            placeholder="Question text"
-            value={q.text}
-            onChange={(e) => updateQuestion(index, "text", e.target.value)}
-          />
-
           <select
             className="organizer-input"
             value={q.type}
-            onChange={(e) => updateQuestion(index, "type", e.target.value)}
+            onChange={(e) => {
+              const newType = e.target.value;
+              const updated = [...questions];
+              updated[index].type = newType;
+              if (newType === "sentiment") {
+                updated[index].text = "Describe your overall experience at this event.";
+              }
+              setQuestions(updated);
+            }}
           >
             <option value="text">Free Answer</option>
             <option value="multiple">Multiple Choice</option>
             <option value="rating">Rating (1–5)</option>
+            <option value="sentiment">Experience</option>
           </select>
+          
+          {q.type !== "sentiment" && (
+            <input
+              className="organizer-input"
+              placeholder="Question text"
+              value={q.text}
+              onChange={(e) => updateQuestion(index, "text", e.target.value)}
+            />
+          )}
+          {q.type === "sentiment" && (
+          <div style={{
+              padding: "14px 14px",
+              background: "rgba(255, 255, 255, 0.05)",
+              border: "2px solid rgba(255, 255, 255, 0.35)",
+              borderRadius: "10px",
+              fontSize: "13px",
+              color: "#c7d2fe",
+              marginTop: "8px",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              marginBottom:"10px"
 
+            }}>
+            Fixed question: <strong style={{ color: "#f3f4f6" }}>
+              "Describe your overall experience at this event."
+            </strong>
+            <br />
+            <span style={{ opacity: 0.7 }}>
+              Answers will be analyzed for positive/negative sentiment.
+            </span>
+          </div>
+          )}
           {q.type === "multiple" && (
             <div>
               {q.options.map((opt, oIndex) => (

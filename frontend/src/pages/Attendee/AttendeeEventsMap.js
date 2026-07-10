@@ -2,20 +2,18 @@ import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import "../../styles/AttendeeTheme.css";
 
+const parseDate = (d) => {
+  if (!d) return null;
+  return new Date(d.endsWith("Z") ? d : d + "Z");
+};
+
 export default function AttendeeEventsMap() {
   const [events, setEvents] = useState([]);
 
   useEffect(() => {
     const load = async () => {
-      // 1. Get all public events
       const allEvents = await api.get("/event/public");
 
-      // 2. Get events the attendee is registered for
-      const myRegs = await api.get("/registration/my-registrations");
-
-      const registeredIds = new Set(myRegs.data.map(r => r.id));
-
-      // 3. Build markers
       const markers = allEvents.data
         .map(ev => {
           if (!ev.location) return null;
@@ -33,14 +31,13 @@ export default function AttendeeEventsMap() {
             lng: lon,
             name: ev.title,
             description: ev.description,
-            date: new Date(ev.startDate).toLocaleString("en-GB"),
+            date: parseDate(ev.startDate).toLocaleString("en-GB"),
+            dateRaw: ev.startDate,
             capacity: ev.capacity,
             deadline: ev.registrationDeadline
-              ? new Date(ev.registrationDeadline).toLocaleString("en-GB")
+              ? parseDate(ev.registrationDeadline).toLocaleString("en-GB")
               : null,
-
-           location: ev.location,
-           color: registeredIds.has(ev.id) ? "green" : "blue"
+            location: ev.location,
           };
         })
         .filter(Boolean);

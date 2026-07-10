@@ -21,7 +21,6 @@ export default function CreateUser() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       await api.post("/auth/create-user", form);
       alert("User created successfully");

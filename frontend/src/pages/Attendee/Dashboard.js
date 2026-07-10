@@ -8,7 +8,6 @@ export default function AttendeeDashboard() {
   return (
     <div className="attendee-page">
       <h1>Welcome, Attendee</h1>
-    
     </div>
   );
 }

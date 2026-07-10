@@ -1,9 +1,4 @@
-/* ── Tablet (≤900px) ── */
 @media (max-width: 900px) {
-  .attendee-page {
-    padding: 10px;
-  }
-
   .content {
     padding: 0px;
   }
@@ -26,24 +21,9 @@
 
 
 @media (max-width: 600px) {
-  .attendee-page {
-    padding: 10px;
-  }
-
-  .content {
-    padding: 0px;
-  }
-
   .attendee-btn {
     width: 100%;
     text-align: center;
-  }
-
-  .attendee-input {
-    width: 100%;
-    max-width: 100%;
-    font-size: 16px;
-
   }
 
   .attendee-button-container {
@@ -62,15 +42,6 @@
   }
 }
 
-
-
-@media (max-width: 600px) {
-  .attendee-card {
-    padding: 10px;
-  }
-}
-
-/* ── Table horizontal scroll on small screens ── */
 @media (max-width: 768px) {
   .attendee-table {
     display: block;
@@ -96,7 +67,7 @@
   text-align: center;
 }
 
-.button-container {
+.attendee-button-container {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -111,16 +82,12 @@
   font-size: 16px;
   font-weight: 600;
   font-family: "Aldin", "Inter", sans-serif;
-
   background: transparent;
   color: white;
-
   border: 2px solid rgba(255, 255, 255, 0.6);
   border-radius: 10px;
-
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
-
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
@@ -135,13 +102,10 @@
   background: rgba(255, 255, 255, 0.03);
   border: 2px solid rgba(255, 255, 255, 0.35);
   border-radius: 14px;
-
   padding: 10px;
   margin-bottom: 22px;
-
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
@@ -179,7 +143,6 @@
   margin: 0 auto;
   border-collapse: collapse;
   border-spacing: 0;
-
   background: rgba(255, 255, 255, 0.03);
   border: 2px solid rgba(255, 255, 255, 0.35);
   border-radius: 12px;
@@ -230,14 +193,9 @@
   padding: 12px 16px;
   font-size: 18px;
   border-radius: 10px;
-
   border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
-
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-
   transition: border-color 0.2s ease;
 }
 
@@ -250,7 +208,6 @@
   inset: 0;
   background: black;
   z-index: 9999;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -269,75 +226,61 @@
   padding: 14px 26px;
   font-size: 18px;
   font-weight: 600;
-
   background: rgba(255, 255, 255, 0.15);
   border: 2px solid white;
   border-radius: 10px;
   color: white;
-
   cursor: pointer;
 }
-/* Hide native checkbox */
+
 .anonymous-toggle input[type="checkbox"] {
   display: none;
 }
 
-/* Button container */
 .anonymous-toggle {
-  position: relative; /* needed for absolute checkmark */
+  position: relative; 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   padding: 14px 26px;
   font-size: 16px;
   font-weight: 600;
   font-family: "Aldin", "Inter", sans-serif;
-
   background: transparent;
   color: white;
-
   border: 2px solid rgba(255, 255, 255, 0.6);
   border-radius: 10px;
-
   cursor: pointer;
   user-select: none;
-
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-
   transition: background-color 0.2s ease,
               transform 0.15s ease,
               border-color 0.2s ease;
 }
 
-/* Hover */
 .anonymous-toggle:hover {
   background-color: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.9);
   transform: translateY(-2px);
 }
 
-/* Pressed */
 .anonymous-toggle:active {
   transform: translateY(0px) scale(0.97);
 }
 
-/* Checkmark — absolutely positioned, never affects size */
 .checkmark {
   position: absolute;
   right: 6px; /* adjust if needed */
   font-size: 20px;
   font-weight: 700;
   color: #b6dbb5;
-
   opacity: 0;
   transform: scale(0.7);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-/* Show checkmark when checked */
 .anonymous-toggle input[type="checkbox"]:checked ~ .checkmark {
   opacity: 1;
   transform: scale(1);
@@ -346,21 +289,24 @@
 .anonymous-toggle:has(input[type="checkbox"]:checked) {
   background-color: rgba(255, 255, 255, 0.18);
 }
-/* Dropdown list background */
+
 .organizer-input option {
   background-color: #1b1b1b;
   color: white;
   padding: 10px;
 }
 
-/* Remove default blue highlight on Windows */
-.organizer-input option:checked,
-.organizer-input option:hover {
-  background-color: #333 !important;
+.organizer-input option {
+  background-color: #2b2b45;
   color: white;
 }
 
-/* For browsers that support it */
+.organizer-input option:checked,
+.organizer-input option:hover {
+  background-color: #3d3d5c;
+  color: white;
+}
+
 .organizer-input::-ms-expand {
   display: none;
 }

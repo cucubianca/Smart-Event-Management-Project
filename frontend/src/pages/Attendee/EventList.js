@@ -2,10 +2,16 @@ import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import "../../styles/AttendeeTheme.css"; 
 
+const parseDate = (d) => {
+  if (!d) return null;
+  return new Date(d.endsWith("Z") ? d : d + "Z");
+};
+
 export default function EventList() {
   const [events, setEvents] = useState([]);
   const [sortOption, setSortOption] = useState("upcoming");
   const [search, setSearch] = useState("");
+
   const filteredEvents = events.filter(ev => {
     const text = search.toLowerCase();
     return (
@@ -15,30 +21,29 @@ export default function EventList() {
     );
   });
  
-
   const sortEvents = (events, option) => {
     const now = new Date();
 
     switch (option) {
       case "chronological":
-        return [...events].sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        return [...events].sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
       case "upcoming": {
-        const upcoming = events.filter(e => new Date(e.startDate) >= now);
-        const past = events.filter(e => new Date(e.startDate) < now);
+        const upcoming = events.filter(e => parseDate(e.startDate) >= now);
+        const past = events.filter(e => parseDate(e.startDate) < now);
 
-        upcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
-        past.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        upcoming.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
+        past.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
         return [...upcoming, ...past];
       }
 
       case "pastFirst": {
-        const upcoming = events.filter(e => new Date(e.startDate) >= now);
-        const past = events.filter(e => new Date(e.startDate) < now);
+        const upcoming = events.filter(e => parseDate(e.startDate) >= now);
+        const past = events.filter(e => parseDate(e.startDate) < now);
 
-        past.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
-        upcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        past.sort((a, b) => parseDate(b.startDate) - parseDate(a.startDate));
+        upcoming.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
         return [...past, ...upcoming];
       }
@@ -54,7 +59,7 @@ export default function EventList() {
     }
   };
 
-   const sortedEvents = sortEvents(filteredEvents, sortOption);
+  const sortedEvents = sortEvents(filteredEvents, sortOption);
 
   useEffect(() => {
     api.get("/event/public").then((res) => setEvents(res.data));
@@ -84,6 +89,7 @@ export default function EventList() {
         <option value="az">Alphabetical A → Z</option>
         <option value="za">Alphabetical Z → A</option>
       </select>
+      
       <input
         type="text"
         className="organizer-input"
@@ -96,19 +102,19 @@ export default function EventList() {
       {sortedEvents.map((ev) => {
         const isClosed =
           ev.registrationDeadline &&
-          new Date() > new Date(ev.registrationDeadline);
+          new Date() > parseDate(ev.registrationDeadline);
 
         return (
           <div key={ev.id} className="attendee-card">
             <h3>{ev.title}</h3>
             <p>{ev.description}</p>
-            <p>Date: {new Date(ev.startDate+"Z").toLocaleString()}</p>
+            <p>Date: {parseDate(ev.startDate).toLocaleString()}</p>
             <p>Location: {ev.location}</p>
 
             {ev.registrationDeadline && (
               <p>
                 <strong>Registration closes:</strong>{" "}
-                {new Date(ev.registrationDeadline+"Z").toLocaleString()}
+                {parseDate(ev.registrationDeadline).toLocaleString()}
               </p>
             )}
 

@@ -28,7 +28,7 @@ export default function QAEventSection() {
     if (!newQuestion.trim()) return;
 
     try {
-      await api.post(`/event/${eventId}/questions`, {
+      await api.post(`/qa/${eventId}/questions`, {
         questionText: newQuestion,
         isAnonymous: isAnonymous
       });
@@ -46,17 +46,15 @@ export default function QAEventSection() {
     <div className="attendee-page">
       <h1>{event.title}</h1>
       <p>{event.description}</p>
-      <p>{new Date(event.startDate + "Z").toLocaleString()}</p>
+      <p>{new Date(event.startDate).toLocaleString()}</p>
 
-      {/* Q&A section */}
       <hr />
-      <h2>Q&A</h2>
-
-<h3>
-  Have something you’d like the speaker to cover? Submit your question here. 
-  Questions will be reviewed and addressed during the live Q&A, or in the following session 
-  for recurring events.
-</h3>
+      <h2>Q&A Section</h2>
+      <h3>
+        Have something you’d like the speaker to cover? Submit your question here. 
+        Questions will be reviewed and addressed during the live Q&A, or in the following session 
+        for recurring events.
+      </h3>
       <div style={{ marginBottom: "10px" }}>
         <textarea className="attendee-input"
           value={newQuestion}
@@ -87,7 +85,7 @@ export default function QAEventSection() {
         <li key={q.id}>
           <strong>{q.isAnonymous ? "Anonymous attendee" : q.userName}</strong><br />
           <span>{q.questionText}</span><br />
-          <small>{new Date(q.createdAt + "Z").toLocaleString()}</small>
+          <small>{new Date(q.createdAt).toLocaleString()}</small>
         </li>
 
           ))}

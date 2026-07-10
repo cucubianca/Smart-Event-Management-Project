@@ -3,6 +3,11 @@ import api from "../../api/axios";
 import "../../styles/AttendeeTheme.css"; 
 import { useNavigate } from "react-router-dom";
 
+const parseDate = (d) => {
+  if (!d) return null;
+  return new Date(d.endsWith("Z") ? d : d + "Z");
+};
+
 export default function MyEvents() {
   const [events, setEvents] = useState([]);
   const navigate = useNavigate();
@@ -14,24 +19,24 @@ export default function MyEvents() {
 
     switch (option) {
       case "chronological":
-        return [...events].sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        return [...events].sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
       case "upcoming": {
-        const upcoming = events.filter(e => new Date(e.startDate) >= now);
-        const past = events.filter(e => new Date(e.startDate) < now);
+        const upcoming = events.filter(e => parseDate(e.startDate) >= now);
+        const past = events.filter(e => parseDate(e.startDate) < now);
 
-        upcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
-        past.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        upcoming.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
+        past.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
         return [...upcoming, ...past];
       }
 
       case "pastFirst": {
-        const upcoming = events.filter(e => new Date(e.startDate) >= now);
-        const past = events.filter(e => new Date(e.startDate) < now);
+        const upcoming = events.filter(e => parseDate(e.startDate) >= now);
+        const past = events.filter(e => parseDate(e.startDate) < now);
 
-        past.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
-        upcoming.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+        past.sort((a, b) => parseDate(b.startDate) - parseDate(a.startDate));
+        upcoming.sort((a, b) => parseDate(a.startDate) - parseDate(b.startDate));
 
         return [...past, ...upcoming];
       }
@@ -91,13 +96,13 @@ export default function MyEvents() {
         <div key={ev.id} className="attendee-card">
           <h3>{ev.title}</h3>
           <p>{ev.description}</p>
-          <p>Date: {new Date(ev.startDate).toLocaleString()}</p>
+          <p>Date: {parseDate(ev.startDate).toLocaleString()}</p>
           <p>Location: {ev.location}</p>
 
           {ev.createdAt && (
             <p>
               <strong>You registered on:</strong>{" "}
-              {new Date(ev.createdAt+"Z").toLocaleString("en-GB", {
+              {parseDate(ev.createdAt).toLocaleString("en-GB", {
                 timeZone: "Europe/Bucharest",
                 hour12: false
               })}

@@ -2,6 +2,11 @@ import React, { useEffect, useState } from "react";
 import api from "../../api/axios";
 import "../../styles/OrganizerTheme.css";
 
+const parseDate = (d) => {
+  if (!d) return null;
+  return new Date(d.endsWith("Z") ? d : d + "Z");
+};
+
 export default function EventsMap() {
   const [events, setEvents] = useState([]);
 
@@ -22,21 +27,22 @@ export default function EventsMap() {
     if (isNaN(lat) || isNaN(lon)) return null;
 
     return {
-    id: ev.id,
-    lat,
-    lng: lon,
-    name: ev.title,
-    description: ev.description,
-    date: new Date(ev.startDate).toLocaleString("en-GB"),
-    location: ev.location,
-    capacity: ev.capacity,
-    deadline: ev.registrationDeadline
-        ? new Date(ev.registrationDeadline).toLocaleString("en-GB")
-        : null
+      id: ev.id,
+      lat,
+      lng: lon,
+      name: ev.title,
+      description: ev.description,
+      date: parseDate(ev.startDate).toLocaleString("en-GB"),
+      dateRaw: ev.startDate, 
+      location: ev.location,
+      capacity: ev.capacity,
+      deadline: ev.registrationDeadline
+          ? parseDate(ev.registrationDeadline).toLocaleString("en-GB")
+          : null
     };
 
   })
-  .filter(Boolean); // remove invalid ones
+  .filter(Boolean); 
 
       if (window.initMap) window.initMap(markers);
     });

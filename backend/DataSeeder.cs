@@ -13,7 +13,6 @@ namespace WebApplication1
             var userManager = services.GetRequiredService<UserManager<SystemUser>>();
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Roles
             string[] roles = { "Administrator", "EventOrganizer", "Attendee" };
 
             foreach (var role in roles)
@@ -52,14 +51,13 @@ namespace WebApplication1
             );
         }
 
-        private static async Task CreateUserIfNotExists(
-            UserManager<SystemUser> userManager,
-            string email,
-            string password,
-            string fullName,
-            string role,
-            string? studentId = null,
-            string? organizationName = null)
+        private static async Task CreateUserIfNotExists(    UserManager<SystemUser> userManager,
+                                                            string email,
+                                                            string password,
+                                                            string fullName,
+                                                            string role,
+                                                            string? studentId = null,
+                                                            string? organizationName = null)
         {
             var existing = await userManager.FindByEmailAsync(email);
             if (existing != null)

@@ -7,16 +7,14 @@ public class AttendanceModelTrainer
     private readonly AttendanceTrainingDataBuilder _builder;
     private readonly string _modelPath;
 
-    public AttendanceModelTrainer(
-        ApplicationDbContext db,
-        AttendanceTrainingDataBuilder builder,
-        IWebHostEnvironment env)
+    public AttendanceModelTrainer(  ApplicationDbContext db,
+                                    AttendanceTrainingDataBuilder builder,
+                                    IWebHostEnvironment env)
     {
         _db = db;
         _builder = builder;
         _modelPath = Path.Combine(env.ContentRootPath, "Models", "attendanceModel.zip");
     }
-
     public async Task TrainAndSaveAsync()
     {
         var ml = new MLContext();
@@ -24,7 +22,7 @@ public class AttendanceModelTrainer
         // 1. Build training data from DB
         var rows = await _builder.BuildAsync();
         if (!rows.Any())
-            return; // nothing to train on yet
+            return; 
 
         var data = ml.Data.LoadFromEnumerable(rows);
 
@@ -42,7 +40,6 @@ public class AttendanceModelTrainer
                 {
                     L2Regularization = 0.1f
                 }));
-
 
         // 3. Train
         var model = pipeline.Fit(data);

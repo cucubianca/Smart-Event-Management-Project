@@ -41,6 +41,7 @@ namespace WebApplication1.Controllers
 
             return Ok(new { q.Id });
         }
+        
         [HttpGet("{eventId}/questions")]
         [Authorize] 
         public async Task<IActionResult> GetQuestions(int eventId)

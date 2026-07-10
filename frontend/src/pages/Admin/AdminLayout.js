@@ -7,9 +7,9 @@ export default function AdminLayout() {
   return (
     <div className="layout-container">
       <aside className="sidebar">
-        <h2 className="sidebar-title">Admin Panel</h2>
+        <h2 className="sidebar-title">Admin Dashboard</h2>
 
-<button
+        <button
           className="admin-btn"
           onClick={() => navigate("/admin/manage-users")}
         >

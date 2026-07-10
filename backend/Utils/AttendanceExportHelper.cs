@@ -1,17 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using ClosedXML.Excel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 using WebApplication1.Models;
 namespace WebApplication1.Utils
 {
 public static class AttendanceExportHelper
 {
-    // PDF EXPORT
     public static byte[] GeneratePdf(List<EventAttendance> records)
     {
         var model = records.Select(r => new
@@ -30,9 +24,7 @@ public static class AttendanceExportHelper
             {
                 page.Margin(30);
                 page.Size(PageSizes.A4);
-
                 page.Header().Text("Attendance Report").FontSize(20).Bold();
-
                 page.Content().Table(table =>
                 {
                     table.ColumnsDefinition(columns =>
@@ -45,7 +37,6 @@ public static class AttendanceExportHelper
                         columns.RelativeColumn(1);
                     });
 
-                    // Header row
                     table.Header(header =>
                     {
                         header.Cell().Text("User").Bold();
@@ -56,7 +47,6 @@ public static class AttendanceExportHelper
                         header.Cell().Text("Lng").Bold();
                     });
 
-                    // Data rows
                     foreach (var r in model)
                     {
                         table.Cell().Text(r.User);
@@ -73,7 +63,6 @@ public static class AttendanceExportHelper
         return document.GeneratePdf();
     }
 
-    // EXCEL EXPORT
     public static byte[] GenerateExcel(List<EventAttendance> records)
     {
         using var workbook = new XLWorkbook();
@@ -100,7 +89,6 @@ public static class AttendanceExportHelper
             row++;
         }
 
-        // Auto-fit columns
         sheet.Columns().AdjustToContents();
 
         using var stream = new MemoryStream();

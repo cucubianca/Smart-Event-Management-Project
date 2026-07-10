@@ -1,0 +1,10 @@
+backend/bin/
+backend/obj/
+*.dll
+*.exe
+*.pdb
+*.so
+*.dylib
+*.zip
+*.pdf
+.vscode/

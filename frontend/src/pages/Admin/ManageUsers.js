@@ -16,7 +16,6 @@ export default function ManageUsers() {
         console.error("Error fetching users", err);
       }
     };
-
     fetchUsers();
   }, []);
 

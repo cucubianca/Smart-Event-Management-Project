@@ -33,7 +33,7 @@ export default function AttendanceHistory() {
               <tr key={r.id}>
                 <td>{r.eventTitle}</td>
                 <td>{new Date(r.eventDate).toLocaleString()}</td>
-                <td>{new Date(r.scanTimestamp + "Z").toLocaleString()}</td>
+                <td>{new Date(r.scanTimestamp).toLocaleString()}</td>
                 <td>{r.isValidLocation ? "Yes" : "No"}</td>
               </tr>
             ))}

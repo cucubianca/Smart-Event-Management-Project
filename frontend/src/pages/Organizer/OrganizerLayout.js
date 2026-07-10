@@ -7,7 +7,7 @@ export default function OrganizerLayout() {
   return (
     <div className="layout-container">
       <aside className="sidebar">
-        <h2 className="sidebar-title">Organizer Panel</h2>
+        <h2 className="sidebar-title">Organizer Dashboard</h2>
 
         <button className="organizer-btn" onClick={() => navigate("/organizer/create-event")}>Create Event</button>
         <button className="organizer-btn"onClick={() => navigate("/organizer/manage-events")}>Manage Events</button>

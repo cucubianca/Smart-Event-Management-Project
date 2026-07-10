@@ -17,9 +17,8 @@ export default function GenerateQrPage() {
 
     try {
       const res = await api.post(`/attendance/${id}/generate-qr`, {
-        expirationTime: expiration
+        expirationTime: new Date(expiration).toISOString()
       });
-
       setQr(res.data);
     } catch (err) {
       console.error(err);
@@ -30,7 +29,6 @@ export default function GenerateQrPage() {
   return (
     <div className="organizer-page">
       <h1>Generate QR Code for Event #{id}</h1>
-
       <label>QR Valid Until:</label>
       <input
         type="datetime-local"
@@ -38,7 +36,6 @@ export default function GenerateQrPage() {
         onChange={(e) => setExpiration(e.target.value)}
         className="organizer-input"
       />
-
       <button className="organizer-btn" onClick={generateQr}>
         Generate QR
       </button>
@@ -51,7 +48,6 @@ export default function GenerateQrPage() {
             alt="QR Code"
             style={{ width: "300px", height: "300px" }}
           />
-
           <p>Token: {qr.token}</p>
           <p>Expires at: {qr.expiration}</p>
         </div>

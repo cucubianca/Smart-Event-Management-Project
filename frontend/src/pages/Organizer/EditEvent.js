@@ -3,6 +3,29 @@ import api from "../../api/axios";
 import { useNavigate, useParams } from "react-router-dom";
 import "../../styles/OrganizerTheme.css";
 
+// Convert address → coordinates using Nominatim
+async function geocodeAddress(address) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.length === 0) return null;
+  return {
+    lat: parseFloat(data[0].lat),
+    lon: parseFloat(data[0].lon)
+  };
+}
+const toLocalDatetimeString = (isoString) => {
+  if (!isoString) return "";
+  const date = new Date(isoString.endsWith("Z") ? isoString : isoString + "Z");
+  if (isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+
 export default function OrganizerEditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -22,13 +45,12 @@ export default function OrganizerEditEvent() {
       const response = await api.get(`/event/${id}`);
       const data = response.data;
 
-    // Fix datetime-local formatting
     const formattedDate = data.startDate
-      ? data.startDate.substring(0, 16)
+      ? toLocalDatetimeString(data.startDate)
       : "";
 
-      const formattedDeadline = data.registrationDeadline
-      ? data.registrationDeadline.substring(0, 16)
+    const formattedDeadline = data.registrationDeadline
+      ? toLocalDatetimeString(data.registrationDeadline)
       : "";
 
     setForm({
@@ -37,12 +59,10 @@ export default function OrganizerEditEvent() {
       startDate: formattedDate,
       location: data.location ?? "",
       capacity: data.capacity ?? "",
-      locationRadiusMeters: data.locationRadiusMeters ?? "",   // ⭐ FIX
-      defaultQrDurationMinutes: data.defaultQrDurationMinutes ?? "", // if needed
+      locationRadiusMeters: data.locationRadiusMeters ?? "",   
+      defaultQrDurationMinutes: data.defaultQrDurationMinutes ?? "", 
       registrationDeadline: formattedDeadline
-    });
-
-    
+    }); 
     };
 
     loadEvent();
@@ -74,62 +94,143 @@ const handleSubmit = async (e) => {
   navigate("/organizer/manage-events");
 };
 
-
   return (
     <div className="organizer-page">
       <h1>Edit Event</h1>
 
-      <form className="organizer-form" onSubmit={handleSubmit}>
-        <input className="organizer-input"name="title" value={form.title} onChange={handleChange} />
-        <input className="organizer-input"name="description" value={form.description} onChange={handleChange} />
-        <input className="organizer-input"name="startDate" type="datetime-local" value={form.startDate} onChange={handleChange} />
+      <form className="organizer-form-grid" onSubmit={handleSubmit}>
+              <label className="full-width">
+        Event Title
+        <input
+          className="organizer-input"
+          type="text"
+          name="title"
+          placeholder="Event Title"
+          value={form.title}
+          onChange={handleChange}
+          required
+        />
+      </label>
+
+      <label className="full-width">
+        Description
+        <textarea
+          className="organizer-input"
+          name="description"
+          placeholder="Description"
+          value={form.description}
+          onChange={handleChange}
+          rows={3}
+        />
+      </label>
+
+      <label>
+        Event Date & Time
+        <input
+          className="organizer-input"
+          type="datetime-local"
+          name="startDate"
+          value={form.startDate}
+          onChange={handleChange}
+          required
+        />
+      </label>
+
+      <label>
+        Registration Deadline
         <input
           className="organizer-input"
           type="datetime-local"
           name="registrationDeadline"
           value={form.registrationDeadline}
           onChange={handleChange}
-        />   
+        />
+      </label>
+
+      <label className="full-width">
+        Search Address
+        <input
+          type="text"
+          className="organizer-input"
+          placeholder="Street, number, city, country"
+          onBlur={async (e) => {
+            const result = await geocodeAddress(e.target.value);
+            if (!result) {
+              alert("Address not found");
+              return;
+            }
+            const loc = `${result.lat},${result.lon}`;
+            setForm((prev) => ({ ...prev, location: loc }));
+            
+          }}
+        />
+      </label>
+
+      <label>
+        Coordinates (Lat, Lon)
         <input
           type="text"
           name="location"
+          placeholder="e.g. 44.4396,26.0963"
           value={form.location}
           onChange={handleChange}
           className="organizer-input"
-          placeholder="Event Location (Latitude,Longitude)"
         />
+      </label>
 
+      <label>
+        Or Use GPS
         <button
           type="button"
           className="organizer-btn"
+          style={{ marginTop: "4px" }}
           onClick={() => {
             navigator.geolocation.getCurrentPosition(
               (pos) => {
-                const lat = pos.coords.latitude;
-                const lon = pos.coords.longitude;
-                setForm({ ...form, location: `${lat},${lon}` });
+                setForm({
+                  ...form,
+                  location: `${pos.coords.latitude},${pos.coords.longitude}`
+                });
               },
-              () => {
-                alert("Could not access GPS. Please allow location permissions.");
-              }
+              () => alert("Could not access GPS. Please allow location permissions.")
             );
           }}
         >
           Use My Current Location
         </button>
-        
+      </label>
+      
+      <label>
+        Location Radius (meters)
         <input
           type="number"
           name="locationRadiusMeters"
           value={form.locationRadiusMeters}
           onChange={handleChange}
           className="organizer-input"
-          placeholder="Location Radius (meters)"
+          placeholder="e.g. 100"
         />
-        <input className="organizer-input"name="capacity" type="number" value={form.capacity} onChange={handleChange} />
+      </label>
 
-        <button className="organizer-btn"type="submit">Save</button>
-      </form>
+      <label>
+        Venue Capacity
+        <input
+          className="organizer-input"
+          type="number"
+          name="capacity"
+          placeholder="e.g. 200"
+          value={form.capacity}
+          onChange={handleChange}
+        />
+      </label>
+
+      <div className="full-width" style={{ display: "flex", justifyContent: "center", marginTop: "10px" }}>
+        <button className="organizer-btn" type="submit">
+          Save
+        </button>
+      </div>
+
+    </form>
     </div>
   );
 }
